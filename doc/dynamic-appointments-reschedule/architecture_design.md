@@ -149,3 +149,18 @@ Khi bệnh nhân gọi endpoint chấp nhận một `slot_offer`:
 2. **Xử lý lịch hẹn cũ (`R-05`):** Xác nhận quy tắc khi bệnh nhân đang có lịch hẹn khác mà nhận slot đề xuất mới (giữ lịch cũ nếu không trùng giờ, yêu cầu đổi lịch thay thế, hay chặn).
 3. **Trạng thái lịch hẹn sau khi nhận đề xuất (`Q4`):** Xác nhận bản ghi tạo trong `appointments` khi bệnh nhân chấp nhận đề xuất khởi tạo ở `booked` hay `confirmed` theo chuẩn trạng thái hiện hành của MedBook.
 4. **Phạm vi triển khai theo giai đoạn:** Ưu tiên hoàn thiện trước nhóm **Must** (`POST /api/waiting-list`, `GET /api/slot-offers/me`, `POST /api/slot-offers/{id}/accept`, `GET /api/staff/slots/{slotId}/candidates`), sau đó nối tiếp nhóm **Should / Could**.
+
+---
+
+## 7. Trạng thái triển khai thực tế (Implementation Notes)
+
+Đã triển khai phần lõi **Waiting List & Slot Offers** với các thành phần:
+- **Database Migration (`src/db/migrate.js`):** Bổ sung bảng `waiting_list_entries` và `slot_offers`.
+- **Cấu hình (`src/config/waitingListConfig.js`):**
+  - `MAX_ACTIVE_WAITING_ENTRIES_PER_PATIENT` (mặc định `2`)
+  - `WAITLIST_DEFAULT_BATCH_SIZE` (mặc định `3`)
+  - `WAITLIST_DEFAULT_OFFER_TTL_MINUTES` (mặc định `60`)
+  - Chính sách mở rộng động theo thời gian còn lại tới giờ khám (`<= 4h`: Top 5 / 15 phút; `<= 24h`: Top 4 / 30 phút).
+- **Repositories & Services:** `src/repositories/waitingListRepository.js`, `src/repositories/slotOfferRepository.js`, `src/services/waitingListService.js`.
+- **REST API (`src/routes/waitingList.routes.js`):** Đầy đủ các endpoint cho `patient` (`/api/waiting-list`, `/api/waiting-list/me`, `/api/waiting-list/:id`, `/api/slot-offers/me`, `/api/slot-offers/:id/accept`, `/api/slot-offers/:id/decline`) và `staff` (`/api/staff/slots/:slotId/candidates`, `/api/staff/slots/:slotId/offers`, `/api/staff/slot-offers/overview`).
+- **Tests:** `tests/waiting-list.test.js`.

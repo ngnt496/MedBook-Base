@@ -169,10 +169,11 @@ Nguyên tắc: mỗi tầng chỉ gọi tầng ngay dưới nó, không nhảy c
 .
 ├── server.js                  Khởi động, middleware, error handler
 ├── src/
+│   ├── config/                waitingListConfig
 │   ├── db/                    pool, migrate, seed
-│   ├── routes/                3 file — tầng HTTP
-│   ├── services/              3 file — nghiệp vụ, transaction
-│   ├── repositories/          4 file — SQL
+│   ├── routes/                4 file — tầng HTTP
+│   ├── services/              4 file — nghiệp vụ, transaction
+│   ├── repositories/          6 file — SQL
 │   ├── middleware/            demoAuth, requireRole
 │   ├── utils/                 validate
 │   └── errors.js
@@ -180,7 +181,9 @@ Nguyên tắc: mỗi tầng chỉ gọi tầng ngay dưới nó, không nhảy c
 │   ├── index.html
 │   ├── styles.css
 │   └── js/                    state, api, ui (time rail), main, views/
-├── tests/regression-core.test.js  47 test — bảo vệ tính năng cũ khi thêm tính năng mới
+├── tests/
+│   ├── regression-core.test.js  47 test — bảo vệ tính năng cũ khi thêm tính năng mới
+│   └── waiting-list.test.js     Test luồng Waiting List & Slot Offers
 ├── doc/                       Tài liệu kỹ thuật (xem cuối README)
 └── docker-compose.yml
 ```
@@ -193,7 +196,7 @@ Chỉ có 2 dependency chạy thật: `express` và `pg`. Lý do từng lựa ch
 
 ### Mô hình dữ liệu
 
-6 bảng: `users`, `patients`, `specializations`, `doctors`, `slots`, `appointments`.
+8 bảng: `users`, `patients`, `specializations`, `doctors`, `slots`, `appointments`, `waiting_list_entries`, `slot_offers`.
 
 Quy tắc nghiệp vụ then chốt — **một khung giờ chỉ có tối đa một lịch hẹn đang hoạt động** — được bảo vệ bằng 3 lớp: kiểm tra trong service, `SELECT ... FOR UPDATE` trong transaction, và một partial unique index ở database. Chi tiết: [ADR-004](./doc/adr/004-transaction-lock-booking.md).
 
@@ -225,6 +228,15 @@ Trừ 3 endpoint công khai đầu tiên, tất cả đều cần header `X-Demo
 | `GET` | `/api/appointments?date=` | staff | Lịch hẹn theo ngày |
 | `POST` | `/api/appointments/:id/confirm` | staff | Xác nhận lịch |
 | `POST` | `/api/appointments/:id/cancel` | patient, staff | Hủy lịch |
+| `POST` | `/api/waiting-list` | patient | Đăng ký vào danh sách chờ |
+| `GET` | `/api/waiting-list/me` | patient | Xem danh sách chờ của tôi |
+| `DELETE` | `/api/waiting-list/:id` | patient | Huỷ yêu cầu chờ đang hoạt động |
+| `GET` | `/api/slot-offers/me` | patient | Xem đề xuất slot trống đang chờ phản hồi |
+| `POST` | `/api/slot-offers/:id/accept` | patient | Chấp nhận đề xuất & chốt lịch nguyên tử |
+| `POST` | `/api/slot-offers/:id/decline` | patient | Từ chối đề xuất (giữ vị trí chờ) |
+| `GET` | `/api/staff/slots/:slotId/candidates` | staff | Xem ứng viên phù hợp đã xếp hạng cho slot trống |
+| `POST` | `/api/staff/slots/:slotId/offers` | staff | Gửi / mở rộng đề xuất theo nhóm Top N |
+| `GET` | `/api/staff/slot-offers/overview` | staff | Theo dõi tổng quan trạng thái đề xuất slot |
 
 ### Ví dụ gọi bằng curl
 

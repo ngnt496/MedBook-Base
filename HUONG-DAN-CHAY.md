@@ -5,7 +5,7 @@ Không cần cài Docker/Node/PostgreSQL trên máy — mọi thứ chạy trên
 
 ### Bước 1: Đăng nhập GitHub
 1. Vào [github.com](https://github.com) → **Sign in** (nếu chưa có tài khoản thì **Sign up** trước, miễn phí).
-2. Đăng nhập xong, vào trang repo: `https://github.com/ngnt496/MedBook-Case-Study`.
+2. Đăng nhập xong, vào trang repo: `https://github.com/ngnt496/MedBook-Base`.
 
 ### Bước 2: Tạo Codespace
 1. Bấm nút xanh **Code** ở góc phải trên repo.

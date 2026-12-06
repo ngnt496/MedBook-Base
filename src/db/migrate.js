@@ -54,6 +54,34 @@ async function migrate() {
       on appointments(slot_id)
       where status in ('booked', 'confirmed');
 
+    create table if not exists waiting_list_entries (
+      id serial primary key,
+      patient_id integer not null references patients(id),
+      specialization_id integer not null references specializations(id),
+      doctor_id integer references doctors(id),
+      visit_mode varchar(20) not null check (visit_mode in ('in_person', 'online')),
+      preferred_date_from date not null,
+      preferred_date_to date not null,
+      preferred_period varchar(20) default 'any' check (preferred_period in ('morning', 'afternoon', 'evening', 'any')),
+      priority_level smallint not null default 0,
+      status varchar(20) not null default 'active' check (status in ('active', 'matched', 'cancelled', 'expired')),
+      created_at timestamptz not null default now(),
+      updated_at timestamptz not null default now(),
+      check (preferred_date_to >= preferred_date_from)
+    );
+
+    create table if not exists slot_offers (
+      id serial primary key,
+      slot_id integer not null references slots(id),
+      waiting_list_entry_id integer not null references waiting_list_entries(id),
+      patient_id integer not null references patients(id),
+      batch_no integer not null default 1,
+      status varchar(20) not null default 'pending' check (status in ('pending', 'accepted', 'declined', 'expired', 'superseded')),
+      offered_at timestamptz not null default now(),
+      expires_at timestamptz not null,
+      responded_at timestamptz,
+      created_appointment_id integer references appointments(id)
+    );
   `);
 }
 
