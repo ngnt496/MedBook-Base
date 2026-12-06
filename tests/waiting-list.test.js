@@ -100,14 +100,14 @@ test("staff can view ranked candidates, send batch offers, and patient can accep
   assert.equal(createRes.status, 201);
 
   const candidatesRes = await api(`/api/staff/slots/${slot.id}/candidates`, {
-    headers: { "x-demo-user-id": "3" },
+    headers: { "x-demo-user-id": "6" },
   });
   assert.equal(candidatesRes.status, 200);
   assert.ok(candidatesRes.body.data.candidates.length >= 1);
 
   const offerRes = await api(`/api/staff/slots/${slot.id}/offers`, {
     method: "POST",
-    headers: { "x-demo-user-id": "3" },
+    headers: { "x-demo-user-id": "6" },
     body: JSON.stringify({}),
   });
   assert.equal(offerRes.status, 201);
