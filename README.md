@@ -1,10 +1,10 @@
 # MedBook — Case Study
 
-**Hệ thống nền cho workbook 5 ngày _AI-Driven Software Development Lifecycle_.**
+**Ứng dụng web quản lý lịch khám bệnh viện, mở rộng từ codebase nền với tính năng Dynamic Appointment Rescheduling & Waiting List Management.**
 
-MedBook là một ứng dụng web quản lý lịch khám bệnh viện **đã được xây dựng sẵn và chạy được**. Học viên không phải dựng dự án từ đầu — toàn bộ khung hệ thống, database schema và API cơ bản đã có trong repo này. Việc của học viên là dùng AI để **phân tích, thiết kế và bổ sung một tính năng mới** vào codebase đang hoạt động, đi qua đủ 5 phase của SDLC.
+Dự án được phát triển dựa trên một **case study** quản lý lịch khám bệnh viện đã có sẵn khung hệ thống, database schema và các API đặt lịch cơ bản. Từ codebase nền ban đầu đó, mình đã phân tích, thiết kế kiến trúc và triển khai bổ sung tính năng **Quản lý danh sách chờ & điều phối khung giờ trống (Waiting List & Slot Offers)** nhằm tự động hóa quy trình lấp đầy các slot bị hủy đột ngột.
 
-> ⚠️ **Đây là bản demo phục vụ giảng dạy, không phải sản phẩm production.** Mật khẩu lưu dạng chữ thường, xác thực bằng header giả lập. Đừng triển khai ra Internet với dữ liệu thật. Chi tiết lý do: [ADR-002](./doc/adr/002-demo-auth.md).
+> ⚠️ **Đây là bản demo phục vụ học tập và nghiên cứu, không phải sản phẩm production.** Mật khẩu lưu dạng chữ thường, xác thực bằng header giả lập. Không triển khai ra Internet với dữ liệu thật. Chi tiết lý do: [ADR-002](./doc/adr/002-demo-auth.md).
 
 ---
 
@@ -13,7 +13,6 @@ MedBook là một ứng dụng web quản lý lịch khám bệnh viện **đã 
 - [Chạy trong 2 phút](#chạy-trong-2-phút)
 - [Tài khoản demo](#tài-khoản-demo)
 - [Bối cảnh case study](#bối-cảnh-case-study)
-- [Lộ trình 5 ngày](#lộ-trình-5-ngày)
 - [Kiến trúc](#kiến-trúc)
 - [API](#api)
 - [Chạy không dùng Docker](#chạy-không-dùng-docker)
@@ -110,39 +109,17 @@ Nút **Giao diện tối** nằm cuối thanh bên trái.
 - Xem danh sách lịch hẹn theo ngày
 - Xác nhận hoặc hủy lịch hẹn
 
-### 🎯 Tính năng CHƯA có — phần học viên sẽ xây
+### Tính năng mới đã triển khai — Dynamic Appointment Rescheduling & Waiting List
 
-> Hệ thống hiện **chưa có bất kỳ cơ chế nào xử lý khi một khung giờ bị trống đột ngột**. Nhân viên đang xử lý thủ công hoàn toàn: gọi điện hoặc nhắn tin cho từng bệnh nhân trong danh sách chờ.
+Ở codebase nền ban đầu, hệ thống **chưa có cơ chế xử lý khi một khung giờ bị trống đột ngột** (do bệnh nhân hủy lịch hoặc bác sĩ điều chỉnh lịch). Mình đã thiết kế và bổ sung luồng **Waiting List & Slot Offers**:
 
-**Yêu cầu mới xuyên suốt 5 ngày — Quản lý linh hoạt danh sách chờ (waiting list):**
+- **Đăng ký & quản lý danh sách chờ (`patient`):** Bệnh nhân có thể đăng ký chờ theo chuyên khoa (hoặc chỉ định bác sĩ cụ thể), hình thức khám (`in_person` | `online`), khoảng ngày và buổi ưu tiên; xem và hủy yêu cầu chờ của bản thân.
+- **Lọc & xếp hạng ứng viên tự động (`staff`):** Khi phát sinh slot `available`, hệ thống lọc các yêu cầu chờ khớp tiêu chí, tự động loại bệnh nhân bị trùng khung giờ với lịch hẹn khác, và xếp hạng theo `priority_level DESC, created_at ASC`.
+- **Đề xuất theo nhóm Top N & mở rộng động:** Số lượng ứng viên nhận đề xuất và thời hạn phản hồi (`expires_at`) tự động điều chỉnh theo độ gấp tới giờ khám (`src/config/waitingListConfig.js`).
+- **Chốt lịch nguyên tử (Atomic Booking):** Khi bệnh nhân chấp nhận đề xuất, hệ thống dùng PostgreSQL transaction + `SELECT ... FOR UPDATE` trên `slots` để tránh race condition, tạo lịch hẹn, cập nhật slot sang `booked` và vô hiệu hóa (`superseded`) các đề xuất pending khác cùng slot.
+- **Từ chối & giữ vị trí chờ:** Nếu bệnh nhân từ chối đề xuất, vị trí trong danh sách chờ vẫn được giữ nguyên cho các slot phù hợp tiếp theo.
 
-- Khi một khung giờ trở nên khả dụng, hệ thống **tự động xác định bệnh nhân phù hợp nhất** trong danh sách chờ
-- Tiêu chí chọn: mức độ ưu tiên y tế, thời gian chờ, sự phù hợp chuyên khoa / bác sĩ
-- Hệ thống gửi **đề xuất** cho bệnh nhân → bệnh nhân phản hồi trong X phút
-- Nếu từ chối hoặc không phản hồi → chuyển sang bệnh nhân tiếp theo
-- Xử lý xung đột lịch, thông báo đầy đủ cho tất cả các bên
-
-Đây là tính năng **cố ý để trống**. Codebase hiện tại là điểm xuất phát, không phải lời giải.
-
----
-
-## Lộ trình 5 ngày
-
-| Ngày | Chủ đề | Có code? | Sản phẩm cần nộp |
-| --- | --- | --- | --- |
-| **1** | From Traditional SDLC to AI-Driven SDLC | ❌ | SDLC Artifact Map · AI Opportunity Matrix · Human-AI Responsibility Matrix · Future-State Workflow |
-| **2** | AI-Driven Requirement Engineering & System Design | ❌ | AI-Assisted Requirement Package (user story + acceptance criteria Given-When-Then) · Architecture Blueprint |
-| **3** | AI-Driven Development & Quality Engineering | ✅ | Development Package · Testing Package · Code Review Report |
-| **4** | Human-AI Collaboration & Governance | ❌ | AI Failure Analysis Report · Human-AI Review Workflow · AI Governance Checklist |
-| **5** | Designing AI-Driven SE Workflows (Capstone) | ❌ | AI Opportunity Map (updated) · Responsibility Matrix (final) · AI Validation Workflow · Success Metrics Proposal |
-
-**Ngày 3 là ngày duy nhất chạm vào code.** Chuẩn bị trước khi vào Day 3:
-
-- Toàn bộ artifact từ Day 2 (user story, acceptance criteria, architecture blueprint)
-- Repo này đã clone và **chạy được trên máy** — làm theo mục [Chạy trong 2 phút](#chạy-trong-2-phút)
-- Claude Code hoặc Claude.ai đang mở
-
-Chi tiết activity, prompt gợi ý và checklist từng ngày: [`MedBook_CaseStudy_5Days.pdf`](./MedBook_CaseStudy_5Days.pdf).
+Chi tiết đặc tả và thiết kế kiến trúc xem tại [`doc/dynamic-appointments-reschedule/`](./doc/dynamic-appointments-reschedule/).
 
 ---
 
@@ -241,7 +218,7 @@ Trừ 3 endpoint công khai đầu tiên, tất cả đều cần header `X-Demo
 ### Ví dụ gọi bằng curl
 
 ```bash
-# Kiểm tra app sống
+# Kiểm tra app
 curl http://localhost:4300/health
 
 # Đăng nhập
@@ -342,7 +319,6 @@ CI trên GitHub Actions tự chạy `lint → migrate → seed → test` với m
 | [`doc/cicd.md`](./doc/cicd.md) | Quy trình kiểm tra tự động |
 | [`MedBook_CaseStudy_5Days.pdf`](./MedBook_CaseStudy_5Days.pdf) | Workbook đầy đủ 5 ngày |
 
-Nếu bạn chuẩn bị sửa code ở Day 3, đọc `doc/backend-flows.md` trước — nó cho thấy một request đi qua những file nào.
 
 ---
 
