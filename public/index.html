@@ -207,7 +207,7 @@
                   <p>Chọn chuyên khoa, bác sĩ (tuỳ chọn) và khung thời gian mong muốn.</p>
                 </div>
               </header>
-              <form id="waitingListForm" class="stack-form">
+              <form id="waitingListForm" class="newslot">
                 <label class="field">
                   <span class="field-label">Chuyên khoa</span>
                   <select id="waitSpec" required></select>
@@ -218,7 +218,7 @@
                     <option value="">Bất kỳ bác sĩ nào</option>
                   </select>
                 </label>
-                <div class="field-row">
+                <div class="newslot-times" style="grid-template-columns: 1fr 1fr;">
                   <label class="field">
                     <span class="field-label">Hình thức</span>
                     <select id="waitMode">
@@ -236,7 +236,7 @@
                     </select>
                   </label>
                 </div>
-                <div class="field-row">
+                <div class="newslot-times" style="grid-template-columns: 1fr 1fr;">
                   <label class="field">
                     <span class="field-label">Từ ngày</span>
                     <input id="waitDateFrom" type="date" required />

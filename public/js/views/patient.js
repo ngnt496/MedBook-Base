@@ -175,28 +175,36 @@ export async function loadMyWaitingList() {
   const entries = await api("/api/waiting-list/me");
   const container = el("myWaitingList");
   if (!container) return;
-  container.innerHTML = renderRail({
-    items: entries,
-    empty: empty("Chưa có yêu cầu chờ nào", "Đăng ký ở form trên để nhận đề xuất khi có slot trống."),
-    row: (item) => ({
-        time: `${escapeHtml(item.preferredDateFrom)}`,
-        sub: `${escapeHtml(item.preferredDateTo)}`,
-        state: item.status === "active" ? "is-now" : item.status === "matched" ? "is-done" : "is-off",
-        body: `
-          <span class="rail-main">
-            <span class="rail-title">${escapeHtml(item.specializationName)}${item.doctorName ? ` · ${escapeHtml(item.doctorName)}` : ""}</span>
-            <span class="rail-meta">${escapeHtml(labels[item.visitMode] || item.visitMode)} · Buổi: ${escapeHtml(item.preferredPeriod || "any")} · ${escapeHtml(item.status)}</span>
+  if (!entries.length) {
+    container.innerHTML = empty("Chưa có yêu cầu chờ nào.");
+    return;
+  }
+  const periodMap = { any: "Bất kỳ", morning: "Sáng", afternoon: "Chiều", evening: "Tối" };
+  container.innerHTML = `<ol class="rail">${entries
+    .map((item) => {
+      const stateClass =
+        item.status === "active" ? "is-now" : item.status === "matched" ? "is-done" : "is-off";
+      return `
+        <li class="rail-row ${stateClass}">
+          <span class="rail-time">
+            <b>${escapeHtml(item.preferredDateFrom)}</b><i>${escapeHtml(item.preferredDateTo)}</i>
           </span>
-          <span class="rail-actions">
-            ${
-              item.status === "active"
-                ? `<button class="btn btn--danger btn--sm" data-cancel-wait="${escapeHtml(item.id)}">Hủy chờ</button>`
-                : ""
-            }
+          <span class="rail-card">
+            <span class="rail-main">
+              <span class="rail-title">${escapeHtml(item.specializationName)}${item.doctorName ? ` · ${escapeHtml(item.doctorName)}` : ""}</span>
+              <span class="rail-meta">${escapeHtml(labels[item.visitMode] || item.visitMode)} · Buổi: ${escapeHtml(periodMap[item.preferredPeriod] || "Bất kỳ")} · ${escapeHtml(item.status)}</span>
+            </span>
+            <span class="rail-actions">
+              ${
+                item.status === "active"
+                  ? `<button class="btn btn--danger btn--sm" data-cancel-wait="${escapeHtml(item.id)}">Hủy chờ</button>`
+                  : ""
+              }
+            </span>
           </span>
-        `,
-      }),
-  });
+        </li>`;
+    })
+    .join("")}</ol>`;
   onClick(container, "[data-cancel-wait]", async (btn) => {
     await api(`/api/waiting-list/${Number(btn.dataset.cancelWait)}`, { method: "DELETE" });
     toast("Đã hủy yêu cầu chờ");
@@ -225,28 +233,25 @@ export async function loadMyOffers() {
   const offers = await api("/api/slot-offers/me");
   const container = el("mySlotOffers");
   if (!container) return;
-  container.innerHTML = renderRail({
-    items: offers,
-    empty: empty("Chưa có đề xuất slot nào", "Khi có khung giờ trống phù hợp, đề xuất sẽ hiện tại đây."),
+  renderRail(container, offers, {
+    emptyText: "Chưa có đề xuất slot nào.",
     row: (item) => ({
-        time: escapeHtml(item.startTime),
-        sub: escapeHtml(item.date),
-        state: item.status === "pending" ? "is-now" : item.status === "accepted" ? "is-done" : "is-off",
-        body: `
-          <span class="rail-main">
-            <span class="rail-title">${escapeHtml(item.doctorName)} · ${escapeHtml(item.specialization)}</span>
-            <span class="rail-meta">Phòng ${escapeHtml(item.room)} · ${escapeHtml(labels[item.visitMode] || item.visitMode)} · Trạng thái: ${escapeHtml(item.status)}</span>
-          </span>
-          <span class="rail-actions">
-            ${
-              item.status === "pending"
-                ? `<button class="btn btn--primary btn--sm" data-accept-offer="${escapeHtml(item.id)}">Chấp nhận</button>
-                   <button class="btn btn--quiet btn--sm" data-decline-offer="${escapeHtml(item.id)}">Từ chối</button>`
-                : ""
-            }
-          </span>
-        `,
-      }),
+      state: item.status === "pending" ? "is-now" : item.status === "accepted" ? "is-done" : "is-off",
+      body: `
+        <span class="rail-main">
+          <span class="rail-title">${escapeHtml(item.doctorName)} · ${escapeHtml(item.specialization)}</span>
+          <span class="rail-meta">Phòng ${escapeHtml(item.room)} · ${escapeHtml(labels[item.visitMode] || item.visitMode)} · ${escapeHtml(item.status)}</span>
+        </span>
+        <span class="rail-actions">
+          ${
+            item.status === "pending"
+              ? `<button class="btn btn--primary btn--sm" data-accept-offer="${escapeHtml(item.id)}">Chấp nhận</button>
+                 <button class="btn btn--quiet btn--sm" data-decline-offer="${escapeHtml(item.id)}">Từ chối</button>`
+              : ""
+          }
+        </span>
+      `,
+    }),
   });
   onClick(container, "[data-accept-offer]", async (btn) => {
     await api(`/api/slot-offers/${Number(btn.dataset.acceptOffer)}/accept`, { method: "POST", body: "{}" });

@@ -158,21 +158,27 @@ export async function loadSlotCandidates(slotId) {
     sendBtn.classList.toggle("hidden", data.candidates.length === 0);
   }
 
-  list.innerHTML = renderRail({
-    items: data.candidates,
-    empty: empty("Chưa có ứng viên phù hợp", "Không có bệnh nhân nào trong danh sách chờ khớp với slot này."),
-    row: (c, idx) => ({
-        time: `#${idx + 1}`,
-        sub: `Ưu tiên ${c.priorityLevel}`,
-        state: "is-now",
-        body: `
+  if (!data.candidates.length) {
+    list.innerHTML = empty("Chưa có ứng viên phù hợp cho slot này.");
+    return;
+  }
+
+  list.innerHTML = `<ol class="rail">${data.candidates
+    .map(
+      (c, idx) => `
+      <li class="rail-row is-now">
+        <span class="rail-time">
+          <b>#${idx + 1}</b><i>UT ${escapeHtml(c.priorityLevel)}</i>
+        </span>
+        <span class="rail-card">
           <span class="rail-main">
             <span class="rail-title">${escapeHtml(c.patientName)} (${escapeHtml(c.patientPhone)})</span>
             <span class="rail-meta">${escapeHtml(labels[c.visitMode] || c.visitMode)} · Chờ từ ${escapeHtml(String(c.createdAt).slice(0, 10))}</span>
           </span>
-        `,
-      }),
-  });
+        </span>
+      </li>`
+    )
+    .join("")}</ol>`;
 }
 
 export async function sendBatchOffersForSelectedSlot() {
