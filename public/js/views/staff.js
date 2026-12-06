@@ -1,6 +1,6 @@
 import { state, labels } from "../state.js";
 import { api, el, escapeHtml, toast, updateMetric } from "../api.js";
-import { appointmentChip, onClick, renderRail, slotChip } from "../ui.js";
+import { appointmentChip, empty, onClick, renderRail, slotChip } from "../ui.js";
 
 export function renderSlotDoctorOptions() {
   el("slotDoctor").innerHTML = state.doctors.length
@@ -161,8 +161,7 @@ export async function loadSlotCandidates(slotId) {
   list.innerHTML = renderRail({
     items: data.candidates,
     empty: empty("Chưa có ứng viên phù hợp", "Không có bệnh nhân nào trong danh sách chờ khớp với slot này."),
-    row: (c, idx) =>
-      row({
+    row: (c, idx) => ({
         time: `#${idx + 1}`,
         sub: `Ưu tiên ${c.priorityLevel}`,
         state: "is-now",

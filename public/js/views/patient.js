@@ -1,5 +1,5 @@
 import { state, labels } from "../state.js";
-import { api, el, escapeHtml, toast, updateMetric } from "../api.js";
+import { api, el, escapeHtml, today, toast, updateMetric } from "../api.js";
 import {
   appointmentChip,
   empty,
@@ -178,8 +178,7 @@ export async function loadMyWaitingList() {
   container.innerHTML = renderRail({
     items: entries,
     empty: empty("Chưa có yêu cầu chờ nào", "Đăng ký ở form trên để nhận đề xuất khi có slot trống."),
-    row: (item) =>
-      row({
+    row: (item) => ({
         time: `${escapeHtml(item.preferredDateFrom)}`,
         sub: `${escapeHtml(item.preferredDateTo)}`,
         state: item.status === "active" ? "is-now" : item.status === "matched" ? "is-done" : "is-off",
@@ -229,8 +228,7 @@ export async function loadMyOffers() {
   container.innerHTML = renderRail({
     items: offers,
     empty: empty("Chưa có đề xuất slot nào", "Khi có khung giờ trống phù hợp, đề xuất sẽ hiện tại đây."),
-    row: (item) =>
-      row({
+    row: (item) => ({
         time: escapeHtml(item.startTime),
         sub: escapeHtml(item.date),
         state: item.status === "pending" ? "is-now" : item.status === "accepted" ? "is-done" : "is-off",
