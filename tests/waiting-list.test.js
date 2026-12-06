@@ -36,7 +36,9 @@ test.after(async () => {
 });
 
 test("patient can create, list, and cancel a waiting list entry", async () => {
-  const specsRes = await api("/api/specializations");
+  const specsRes = await api("/api/specializations", {
+    headers: { "x-demo-user-id": "1" },
+  });
   assert.equal(specsRes.status, 200);
   const specId = specsRes.body.data[0].id;
 
@@ -72,11 +74,15 @@ test("patient can create, list, and cancel a waiting list entry", async () => {
 });
 
 test("staff can view ranked candidates, send batch offers, and patient can accept atomically", async () => {
-  const slotsRes = await api("/api/slots/available");
+  const slotsRes = await api("/api/slots/available", {
+    headers: { "x-demo-user-id": "2" },
+  });
   assert.equal(slotsRes.status, 200);
   const slot = slotsRes.body.data[0];
 
-  const doctorsRes = await api("/api/doctors");
+  const doctorsRes = await api("/api/doctors", {
+    headers: { "x-demo-user-id": "2" },
+  });
   const doctor = doctorsRes.body.data.find((d) => d.id === slot.doctorId);
 
   const createRes = await api("/api/waiting-list", {
