@@ -28,8 +28,8 @@ MedBook là một ứng dụng web quản lý lịch khám bệnh viện **đã 
 **Cần có:** [Docker Desktop](https://www.docker.com/products/docker-desktop/) đang chạy. Không cần cài Node.js hay PostgreSQL.
 
 ```bash
-git clone https://github.com/trhuyyy13/MedBook-Case-Study.git
-cd MedBook-Case-Study
+git clone https://https://github.com/ngnt496/MedBook-Base.git
+cd MedBook-Base
 docker compose up --build
 ```
 
