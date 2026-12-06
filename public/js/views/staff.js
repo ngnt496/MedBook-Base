@@ -160,9 +160,9 @@ export async function loadSlotCandidates(slotId) {
 
   list.innerHTML = renderRail({
     items: data.candidates,
-    empty: emptyState("Chưa có ứng viên phù hợp", "Không có bệnh nhân nào trong danh sách chờ khớp với slot này."),
+    empty: empty("Chưa có ứng viên phù hợp", "Không có bệnh nhân nào trong danh sách chờ khớp với slot này."),
     row: (c, idx) =>
-      railRow({
+      row({
         time: `#${idx + 1}`,
         sub: `Ưu tiên ${c.priorityLevel}`,
         state: "is-now",

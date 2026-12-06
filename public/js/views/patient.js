@@ -177,9 +177,9 @@ export async function loadMyWaitingList() {
   if (!container) return;
   container.innerHTML = renderRail({
     items: entries,
-    empty: emptyState("Chưa có yêu cầu chờ nào", "Đăng ký ở form trên để nhận đề xuất khi có slot trống."),
+    empty: empty("Chưa có yêu cầu chờ nào", "Đăng ký ở form trên để nhận đề xuất khi có slot trống."),
     row: (item) =>
-      railRow({
+      row({
         time: `${escapeHtml(item.preferredDateFrom)}`,
         sub: `${escapeHtml(item.preferredDateTo)}`,
         state: item.status === "active" ? "is-now" : item.status === "matched" ? "is-done" : "is-off",
@@ -228,9 +228,9 @@ export async function loadMyOffers() {
   if (!container) return;
   container.innerHTML = renderRail({
     items: offers,
-    empty: emptyState("Chưa có đề xuất slot nào", "Khi có khung giờ trống phù hợp, đề xuất sẽ hiện tại đây."),
+    empty: empty("Chưa có đề xuất slot nào", "Khi có khung giờ trống phù hợp, đề xuất sẽ hiện tại đây."),
     row: (item) =>
-      railRow({
+      row({
         time: escapeHtml(item.startTime),
         sub: escapeHtml(item.date),
         state: item.status === "pending" ? "is-now" : item.status === "accepted" ? "is-done" : "is-off",
