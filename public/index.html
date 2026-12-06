@@ -198,6 +198,70 @@
             </header>
             <div id="myAppointments" class="rail-wrap"></div>
           </section>
+
+          <div class="workspace-grid">
+            <section class="panel">
+              <header class="panel-head">
+                <div>
+                  <h2>Đăng ký danh sách chờ</h2>
+                  <p>Chọn chuyên khoa, bác sĩ (tuỳ chọn) và khung thời gian mong muốn.</p>
+                </div>
+              </header>
+              <form id="waitingListForm" class="stack-form">
+                <label class="field">
+                  <span class="field-label">Chuyên khoa</span>
+                  <select id="waitSpec" required></select>
+                </label>
+                <label class="field">
+                  <span class="field-label">Bác sĩ (tuỳ chọn)</span>
+                  <select id="waitDoctor">
+                    <option value="">Bất kỳ bác sĩ nào</option>
+                  </select>
+                </label>
+                <div class="field-row">
+                  <label class="field">
+                    <span class="field-label">Hình thức</span>
+                    <select id="waitMode">
+                      <option value="in_person">Khám trực tiếp</option>
+                      <option value="online">Khám online</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span class="field-label">Buổi ưu tiên</span>
+                    <select id="waitPeriod">
+                      <option value="any">Bất kỳ</option>
+                      <option value="morning">Buổi sáng</option>
+                      <option value="afternoon">Buổi chiều</option>
+                      <option value="evening">Buổi tối</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="field-row">
+                  <label class="field">
+                    <span class="field-label">Từ ngày</span>
+                    <input id="waitDateFrom" type="date" required />
+                  </label>
+                  <label class="field">
+                    <span class="field-label">Đến ngày</span>
+                    <input id="waitDateTo" type="date" required />
+                  </label>
+                </div>
+                <button type="submit" class="btn btn--primary btn--block">Đăng ký chờ</button>
+              </form>
+              <div id="myWaitingList" class="rail-wrap"></div>
+            </section>
+
+            <section class="panel">
+              <header class="panel-head">
+                <div>
+                  <h2>Đề xuất khung giờ trống</h2>
+                  <p>Chấp nhận nhanh đề xuất trước khi hết hạn.</p>
+                </div>
+                <button id="refreshMyOffers" class="btn btn--quiet" type="button">Tải lại</button>
+              </header>
+              <div id="mySlotOffers" class="rail-wrap"></div>
+            </section>
+          </div>
         </section>
 
         <!-- ───────────  NHÂN VIÊN  ─────────── -->
@@ -257,6 +321,17 @@
               <div id="manageSlots" class="rail-wrap"></div>
             </section>
           </div>
+
+          <section class="panel">
+            <header class="panel-head">
+              <div>
+                <h2>Điều phối danh sách chờ</h2>
+                <p id="staffCandidatesSubtitle">Chọn nút "Ứng viên" trên một khung giờ trống để xem danh sách chờ phù hợp.</p>
+              </div>
+              <button id="sendBatchOffersBtn" class="btn btn--primary hidden" type="button">Gửi đề xuất (Top N)</button>
+            </header>
+            <div id="staffCandidatesList" class="rail-wrap"></div>
+          </section>
         </section>
       </main>
     </div>

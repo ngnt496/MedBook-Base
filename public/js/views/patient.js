@@ -149,3 +149,115 @@ export async function cancelAppointment(id) {
   toast("Đã hủy lịch hẹn");
   window.dispatchEvent(new CustomEvent("medbook:reload"));
 }
+
+/* ─────────────────────────────  Waiting List & Slot Offers  ───────────────────────────── */
+
+export function populateWaitingListSelects() {
+  const waitSpec = el("waitSpec");
+  if (waitSpec) {
+    waitSpec.innerHTML = (state.specializations || [])
+      .map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`)
+      .join("");
+  }
+  const waitDoctor = el("waitDoctor");
+  if (waitDoctor) {
+    waitDoctor.innerHTML =
+      `<option value="">Bất kỳ bác sĩ nào</option>` +
+      (state.doctors || [])
+        .map((d) => `<option value="${escapeHtml(d.id)}">${escapeHtml(d.name)} (${escapeHtml(d.specialization)})</option>`)
+        .join("");
+  }
+  if (el("waitDateFrom") && !el("waitDateFrom").value) el("waitDateFrom").value = today();
+  if (el("waitDateTo") && !el("waitDateTo").value) el("waitDateTo").value = today();
+}
+
+export async function loadMyWaitingList() {
+  const entries = await api("/api/waiting-list/me");
+  const container = el("myWaitingList");
+  if (!container) return;
+  container.innerHTML = renderRail({
+    items: entries,
+    empty: emptyState("Chưa có yêu cầu chờ nào", "Đăng ký ở form trên để nhận đề xuất khi có slot trống."),
+    row: (item) =>
+      railRow({
+        time: `${escapeHtml(item.preferredDateFrom)}`,
+        sub: `${escapeHtml(item.preferredDateTo)}`,
+        state: item.status === "active" ? "is-now" : item.status === "matched" ? "is-done" : "is-off",
+        body: `
+          <span class="rail-main">
+            <span class="rail-title">${escapeHtml(item.specializationName)}${item.doctorName ? ` · ${escapeHtml(item.doctorName)}` : ""}</span>
+            <span class="rail-meta">${escapeHtml(labels[item.visitMode] || item.visitMode)} · Buổi: ${escapeHtml(item.preferredPeriod || "any")} · ${escapeHtml(item.status)}</span>
+          </span>
+          <span class="rail-actions">
+            ${
+              item.status === "active"
+                ? `<button class="btn btn--danger btn--sm" data-cancel-wait="${escapeHtml(item.id)}">Hủy chờ</button>`
+                : ""
+            }
+          </span>
+        `,
+      }),
+  });
+  onClick(container, "[data-cancel-wait]", async (btn) => {
+    await api(`/api/waiting-list/${Number(btn.dataset.cancelWait)}`, { method: "DELETE" });
+    toast("Đã hủy yêu cầu chờ");
+    await loadMyWaitingList();
+  });
+}
+
+export async function createWaitingListEntry(event) {
+  event.preventDefault();
+  await api("/api/waiting-list", {
+    method: "POST",
+    body: JSON.stringify({
+      specializationId: Number(el("waitSpec").value),
+      doctorId: el("waitDoctor").value ? Number(el("waitDoctor").value) : null,
+      visitMode: el("waitMode").value,
+      preferredPeriod: el("waitPeriod").value,
+      preferredDateFrom: el("waitDateFrom").value,
+      preferredDateTo: el("waitDateTo").value,
+    }),
+  });
+  toast("Đã đăng ký vào danh sách chờ");
+  await loadMyWaitingList();
+}
+
+export async function loadMyOffers() {
+  const offers = await api("/api/slot-offers/me");
+  const container = el("mySlotOffers");
+  if (!container) return;
+  container.innerHTML = renderRail({
+    items: offers,
+    empty: emptyState("Chưa có đề xuất slot nào", "Khi có khung giờ trống phù hợp, đề xuất sẽ hiện tại đây."),
+    row: (item) =>
+      railRow({
+        time: escapeHtml(item.startTime),
+        sub: escapeHtml(item.date),
+        state: item.status === "pending" ? "is-now" : item.status === "accepted" ? "is-done" : "is-off",
+        body: `
+          <span class="rail-main">
+            <span class="rail-title">${escapeHtml(item.doctorName)} · ${escapeHtml(item.specialization)}</span>
+            <span class="rail-meta">Phòng ${escapeHtml(item.room)} · ${escapeHtml(labels[item.visitMode] || item.visitMode)} · Trạng thái: ${escapeHtml(item.status)}</span>
+          </span>
+          <span class="rail-actions">
+            ${
+              item.status === "pending"
+                ? `<button class="btn btn--primary btn--sm" data-accept-offer="${escapeHtml(item.id)}">Chấp nhận</button>
+                   <button class="btn btn--quiet btn--sm" data-decline-offer="${escapeHtml(item.id)}">Từ chối</button>`
+                : ""
+            }
+          </span>
+        `,
+      }),
+  });
+  onClick(container, "[data-accept-offer]", async (btn) => {
+    await api(`/api/slot-offers/${Number(btn.dataset.acceptOffer)}/accept`, { method: "POST", body: "{}" });
+    toast("Đã chốt lịch hẹn từ đề xuất!");
+    window.dispatchEvent(new CustomEvent("medbook:reload"));
+  });
+  onClick(container, "[data-decline-offer]", async (btn) => {
+    await api(`/api/slot-offers/${Number(btn.dataset.declineOffer)}/decline`, { method: "POST", body: "{}" });
+    toast("Đã từ chối đề xuất (vẫn giữ vị trí chờ)");
+    await loadMyOffers();
+  });
+}

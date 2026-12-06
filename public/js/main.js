@@ -9,16 +9,21 @@ import {
   showLogin,
 } from "./views/login.js";
 import {
+  createWaitingListEntry,
   loadDoctors,
   loadMyAppointments,
+  loadMyOffers,
+  loadMyWaitingList,
   loadSlots,
   loadSpecializations,
+  populateWaitingListSelects,
 } from "./views/patient.js";
 import {
   createSlot,
   loadManageSlots,
   renderSlotDoctorOptions,
   loadStaffAppointments,
+  sendBatchOffersForSelectedSlot,
 } from "./views/staff.js";
 
 /* ─────────────────────────────  Giao diện sáng / tối  ───────────────────────────── */
@@ -88,7 +93,7 @@ function renderUserShell() {
 async function loadAll() {
   el("apiStatus").textContent = "Đang đồng bộ";
   if (state.user.role === "patient") {
-    await Promise.all([loadDoctors(), loadMyAppointments()]);
+    await Promise.all([loadDoctors(), loadMyAppointments(), loadMyWaitingList(), loadMyOffers()]);
   } else {
     await Promise.all([loadStaffAppointments(), loadManageSlots()]);
   }
@@ -102,6 +107,7 @@ async function loadAfterLogin() {
   }
   await loadSpecializations();
   await loadDoctors();
+  populateWaitingListSelects();
   renderSlotDoctorOptions();
   await loadAll();
 }
@@ -130,11 +136,14 @@ function bindEvents() {
   });
   el("slotDate").addEventListener("change", guard(() => loadSlots()));
   el("refreshMyAppointments").addEventListener("click", guard(loadMyAppointments));
+  el("waitingListForm").addEventListener("submit", guard(createWaitingListEntry));
+  el("refreshMyOffers").addEventListener("click", guard(loadMyOffers));
 
   el("staffDate").addEventListener("change", guard(loadAll));
   el("loadStaffAppointments").addEventListener("click", guard(loadStaffAppointments));
   el("refreshManageSlots").addEventListener("click", guard(loadManageSlots));
   el("slotForm").addEventListener("submit", guard(createSlot));
+  el("sendBatchOffersBtn").addEventListener("click", guard(sendBatchOffersForSelectedSlot));
 
   window.addEventListener("medbook:reload", guard(loadAll));
 }

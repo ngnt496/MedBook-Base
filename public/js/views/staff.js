@@ -95,6 +95,11 @@ export async function loadManageSlots() {
         </span>
         <span class="rail-actions">
           ${slotChip(slot.status)}
+          ${
+            slot.status === "available"
+              ? `<button class="btn btn--primary btn--sm" data-view-candidates="${escapeHtml(slot.id)}">Ứng viên</button>`
+              : ""
+          }
           <button
             class="btn btn--quiet btn--sm"
             data-toggle-slot="${escapeHtml(slot.id)}"
@@ -109,6 +114,9 @@ export async function loadManageSlots() {
 
   onClick(list, "[data-toggle-slot]", (button) =>
     updateSlot(Number(button.dataset.toggleSlot), { status: button.dataset.status }),
+  );
+  onClick(list, "[data-view-candidates]", (button) =>
+    loadSlotCandidates(Number(button.dataset.viewCandidates)),
   );
 }
 
@@ -131,4 +139,49 @@ export async function updateSlot(id, changes) {
   await api(`/api/slots/${id}`, { method: "PUT", body: JSON.stringify(changes) });
   toast(changes.status === "available" ? "Đã mở lại khung giờ" : "Đã chặn khung giờ");
   await loadManageSlots();
+}
+
+let selectedSlotIdForCandidates = null;
+
+export async function loadSlotCandidates(slotId) {
+  selectedSlotIdForCandidates = slotId;
+  const data = await api(`/api/staff/slots/${slotId}/candidates`);
+  const subtitle = el("staffCandidatesSubtitle");
+  const sendBtn = el("sendBatchOffersBtn");
+  const list = el("staffCandidatesList");
+  if (!list) return;
+
+  if (subtitle) {
+    subtitle.textContent = `Slot #${data.slot.id} (${data.slot.date} ${data.slot.startTime.slice(0, 5)}) · Chính sách: Top ${data.policy.batchSize}, hạn ${data.policy.ttlMinutes} phút`;
+  }
+  if (sendBtn) {
+    sendBtn.classList.toggle("hidden", data.candidates.length === 0);
+  }
+
+  list.innerHTML = renderRail({
+    items: data.candidates,
+    empty: emptyState("Chưa có ứng viên phù hợp", "Không có bệnh nhân nào trong danh sách chờ khớp với slot này."),
+    row: (c, idx) =>
+      railRow({
+        time: `#${idx + 1}`,
+        sub: `Ưu tiên ${c.priorityLevel}`,
+        state: "is-now",
+        body: `
+          <span class="rail-main">
+            <span class="rail-title">${escapeHtml(c.patientName)} (${escapeHtml(c.patientPhone)})</span>
+            <span class="rail-meta">${escapeHtml(labels[c.visitMode] || c.visitMode)} · Chờ từ ${escapeHtml(String(c.createdAt).slice(0, 10))}</span>
+          </span>
+        `,
+      }),
+  });
+}
+
+export async function sendBatchOffersForSelectedSlot() {
+  if (!selectedSlotIdForCandidates) return;
+  const result = await api(`/api/staff/slots/${selectedSlotIdForCandidates}/offers`, {
+    method: "POST",
+    body: "{}",
+  });
+  toast(`Đã gửi ${result.offers.length} đề xuất (Đợt ${result.batchNo})`);
+  await loadSlotCandidates(selectedSlotIdForCandidates);
 }
