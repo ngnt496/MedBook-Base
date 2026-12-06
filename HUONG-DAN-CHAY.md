@@ -5,7 +5,7 @@ Không cần cài Docker/Node/PostgreSQL trên máy — mọi thứ chạy trên
 
 ### Bước 1: Đăng nhập GitHub
 1. Vào [github.com](https://github.com) → **Sign in** (nếu chưa có tài khoản thì **Sign up** trước, miễn phí).
-2. Đăng nhập xong, vào trang repo: `https://github.com/ngnt496/MedBook-Base`.
+2. Đăng nhập xong, vào trang repo: `https://github.com/ngnt496/MedBook-Rescheduling-Case-Study.git`.
 
 ### Bước 2: Tạo Codespace
 1. Bấm nút xanh **Code** ở góc phải trên repo.
@@ -38,8 +38,8 @@ tìm dòng cổng `4300` → bấm biểu tượng **hình cầu/quả địa c�
 Cần **Docker Desktop** đang chạy trên máy. Không cần cài Node/PostgreSQL.
 
 ```bash
-git clone https://github.com/ngnt496/MedBook-Base.git
-cd MedBook-Base
+git clone https://github.com/ngnt496/MedBook-Rescheduling-Case-Study.git
+cd MedBook-Rescheduling-Case-Study
 docker compose up --build
 ```
 

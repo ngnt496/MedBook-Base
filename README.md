@@ -27,8 +27,8 @@ Dự án được phát triển dựa trên một **case study** quản lý lị
 **Cần có:** [Docker Desktop](https://www.docker.com/products/docker-desktop/) đang chạy. Không cần cài Node.js hay PostgreSQL.
 
 ```bash
-git clone https://https://github.com/ngnt496/MedBook-Base.git
-cd MedBook-Base
+git clone https://github.com/ngnt496/MedBook-Rescheduling-Case-Study.git
+cd MedBook-Rescheduling-Case-Study
 docker compose up --build
 ```
 
